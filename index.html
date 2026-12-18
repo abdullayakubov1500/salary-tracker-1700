@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Главная — Финансовый трекер</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Левая панель фильтров и навигации -->
+    <aside class="sidebar">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-text">Finance.pro</span>
+      </a>
+
+      <div class="slicer-group">
+        <div class="slicer-header">
+          <span>Разделы</span>
+          <span class="slicer-utils" aria-hidden="true">☰ ⧖</span>
+        </div>
+        <nav class="slicer-list" aria-label="Основная навигация">
+          <a href="index.html" class="slicer-chip active" aria-current="page">Главная</a>
+          <a href="transactions.html" class="slicer-chip">Транзакции</a>
+          <a href="analytics.html" class="slicer-chip">Аналитика</a>
+        </nav>
+      </div>
+
+      <div class="slicer-group period-selector">
+        <div class="slicer-header">
+          <span>Период</span>
+          <span class="slicer-utils" aria-hidden="true">☰ ⧖</span>
+        </div>
+        <div class="slicer-grid period-buttons">
+          <button type="button" class="slicer-chip" data-period="week">Неделя</button>
+          <button type="button" class="slicer-chip active" data-period="month">Месяц</button>
+          <button type="button" class="slicer-chip" data-period="year">Год</button>
+          <button type="button" class="slicer-chip" data-period="custom">Период</button>
+        </div>
+        <div id="custom-date-range" class="hidden">
+          <input type="date" id="date-start" aria-label="Начальная дата">
+          <input type="date" id="date-end" aria-label="Конечная дата">
+        </div>
+      </div>
+
+      <div class="slicer-group sidebar-footer">
+        <button type="button" id="open-settings-btn" class="slicer-chip" aria-label="Настройки">⚙️ Настройки</button>
+      </div>
+    </aside>
+
+    <!-- Правая рабочая область -->
+    <div class="workspace">
+      <header id="app-header">
+        <h1>Доходы и расходы — Главная</h1>
+        <div class="header-actions">
+          <button type="button" id="add-transaction-btn" class="btn-corporate" aria-label="Добавить транзакцию">+ Добавить</button>
+        </div>
+      </header>
+
+      <main id="app-content">
+        <!-- Верхний ряд KPI карточек -->
+        <div class="stats-cards">
+          <div class="kpi-card">
+            <div class="kpi-main">
+              <h3>Баланс</h3>
+              <p class="kpi-value" id="balance-amount">0 ₽</p>
+              <div class="kpi-progress-row">
+                <div class="kpi-progress-track"><div class="kpi-progress-fill blue" id="kpi-balance-bar"></div></div>
+                <span class="kpi-progress-pct" id="kpi-balance-pct">100%</span>
+              </div>
+            </div>
+            <div class="kpi-visual">
+              <canvas id="kpi-spark-balance" width="74" height="44"></canvas>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-main">
+              <h3>Доходы</h3>
+              <p class="kpi-value" id="income-total">0 ₽</p>
+              <div class="kpi-progress-row">
+                <div class="kpi-progress-track"><div class="kpi-progress-fill teal" id="kpi-income-bar"></div></div>
+                <span class="kpi-progress-pct" id="kpi-income-pct">0%</span>
+              </div>
+            </div>
+            <div class="kpi-visual">
+              <canvas id="kpi-spark-income" width="74" height="44"></canvas>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-main">
+              <h3>Расходы</h3>
+              <p class="kpi-value" id="expense-total">0 ₽</p>
+              <div class="kpi-progress-row">
+                <div class="kpi-progress-track"><div class="kpi-progress-fill purple" id="kpi-expense-bar"></div></div>
+                <span class="kpi-progress-pct" id="kpi-expense-pct">0%</span>
+              </div>
+            </div>
+            <div class="kpi-visual">
+              <canvas id="kpi-spark-expense" width="74" height="44"></canvas>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-main">
+              <h3>Норма сбережений</h3>
+              <p class="kpi-value" id="savings-amount">0 ₽</p>
+              <div class="kpi-progress-row">
+                <div class="kpi-progress-track"><div class="kpi-progress-fill orange" id="kpi-savings-bar"></div></div>
+                <span class="kpi-progress-pct" id="kpi-savings-pct">0%</span>
+              </div>
+            </div>
+            <div class="kpi-visual">
+              <span class="kpi-donut-label">Доля</span>
+              <canvas id="kpi-donut-savings" width="52" height="52"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Основная сетка главной страницы -->
+        <div class="home-grid">
+          <div class="bi-card chart-wrapper">
+            <div class="bi-card-header">
+              <div>
+                <div class="bi-card-title">Доходы vs Расходы</div>
+                <div class="bi-card-subtitle">Сравнение за период</div>
+              </div>
+              <div class="bi-legend">
+                <span class="bi-legend-item"><span class="bi-legend-dot" style="background: var(--accent-teal);"></span>доходы</span>
+                <span class="bi-legend-item"><span class="bi-legend-dot" style="background: var(--accent-purple);"></span>расходы</span>
+              </div>
+            </div>
+            <canvas id="comparison-bar-chart"></canvas>
+          </div>
+
+          <div class="bi-card">
+            <div class="bi-card-header">
+              <div>
+                <div class="bi-card-title">Последние транзакции</div>
+                <div class="bi-card-subtitle">Операции за выбранный период</div>
+              </div>
+              <a href="transactions.html" class="section-link">Все транзакции →</a>
+            </div>
+            <div id="recent-transactions-list"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Модальное окно добавления/редактирования -->
+  <div id="transaction-modal" class="modal hidden" role="dialog" aria-labelledby="modal-title" aria-modal="true">
+    <div class="modal-content">
+      <h2 id="modal-title">Добавить транзакцию</h2>
+      <form id="transaction-form">
+        <div class="form-group">
+          <label for="transaction-type">Тип</label>
+          <select id="transaction-type" required aria-required="true">
+            <option value="expense">Расход</option>
+            <option value="income">Доход</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="transaction-amount">Сумма (₽)</label>
+          <input type="number" id="transaction-amount" min="0.01" step="0.01" required aria-required="true">
+        </div>
+        <div class="form-group">
+          <label for="transaction-category">Категория</label>
+          <select id="transaction-category" required aria-required="true"></select>
+        </div>
+        <div class="form-group">
+          <label for="transaction-date">Дата</label>
+          <input type="date" id="transaction-date" required aria-required="true">
+        </div>
+        <div class="form-group">
+          <label for="transaction-comment">Комментарий</label>
+          <textarea id="transaction-comment" rows="3"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit">Сохранить</button>
+          <button type="button" id="cancel-modal-btn">Отмена</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно подтверждения удаления -->
+  <div id="delete-confirm-modal" class="modal hidden" role="dialog" aria-labelledby="delete-modal-title" aria-modal="true">
+    <div class="modal-content">
+      <h2 id="delete-modal-title">Подтверждение удаления</h2>
+      <p>Вы уверены, что хотите удалить эту транзакцию?</p>
+      <div class="form-actions">
+        <button type="button" id="confirm-delete-btn" class="danger">Удалить</button>
+        <button type="button" id="cancel-delete-btn" class="secondary">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно настроек -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-labelledby="settings-modal-title" aria-modal="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="settings-modal-title">Настройки</h2>
+        <button type="button" id="close-settings-btn" class="modal-close-btn" aria-label="Закрыть настройки">✕</button>
+      </div>
+      <div class="setting-group">
+        <h3>Тема оформления</h3>
+        <select id="theme-selector" aria-label="Тема оформления">
+          <option value="light">Светлая</option>
+          <option value="dark">Тёмная</option>
+          <option value="auto">Автоматически</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <h3>Пользовательские категории</h3>
+        <div id="custom-categories-list"></div>
+        <button type="button" id="add-category-btn" class="btn primary">Добавить категорию</button>
+      </div>
+      <div class="setting-group">
+        <h3>Резервное копирование</h3>
+        <div class="backup-actions">
+          <button type="button" id="export-json-btn" class="btn secondary">Экспорт в JSON</button>
+          <button type="button" id="export-csv-btn" class="btn secondary">Экспорт в CSV</button>
+          <label for="import-json-input" class="btn primary" tabindex="0">
+            Импорт из JSON
+            <input type="file" id="import-json-input" accept=".json" class="hidden">
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно добавления категории -->
+  <div id="category-modal" class="modal hidden" role="dialog" aria-labelledby="category-modal-title" aria-modal="true">
+    <div class="modal-content">
+      <h2 id="category-modal-title">Добавить категорию</h2>
+      <form id="category-form">
+        <div class="form-group">
+          <label for="category-type">Тип</label>
+          <select id="category-type" required aria-required="true">
+            <option value="expense">Расход</option>
+            <option value="income">Доход</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="category-name">Название</label>
+          <input type="text" id="category-name" required aria-required="true">
+        </div>
+        <div class="form-group">
+          <label for="category-icon">Иконка (emoji)</label>
+          <input type="text" id="category-icon" maxlength="2" required aria-required="true">
+        </div>
+        <div class="form-actions">
+          <button type="submit">Добавить</button>
+          <button type="button" id="cancel-category-btn">Отмена</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
